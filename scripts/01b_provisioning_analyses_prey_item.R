@@ -25,7 +25,7 @@ library(usefulR)
 ##### data and data summaries #####
 ##
 ##
-data <- read.csv('./data/processed/1b_complete_prey_type.csv')
+data <- read.csv('./data/01b_complete_prey_type.csv')
 head(data)
 
 #####

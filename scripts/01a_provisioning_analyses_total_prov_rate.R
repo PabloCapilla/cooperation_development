@@ -26,7 +26,7 @@ library(usefulR)
 ##
 ##
 
-data <- read.csv('./data/clean/01a_total_prov.csv')
+data <- read.csv('./data/01a_total_prov.csv')
 head(data)
 
 nrow(data)

@@ -26,7 +26,7 @@ library(usefulR)
 ##
 ##
 
-data <- read.csv('./data/clean/02b_mass_data30.csv')
+data <- read.csv('./data/02b_mass_data30.csv')
 data$X <- NULL
 head(data)
 range(data$ns_age)

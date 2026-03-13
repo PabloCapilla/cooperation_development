@@ -25,7 +25,7 @@ library(usefulR)
 ##### data and data summaries #####
 ##
 ##
-data <- read.csv('./data/clean/02a_mass_data79.csv')
+data <- read.csv('./data/02a_mass_data79.csv')
 data$X <- NULL
 head(data)
 

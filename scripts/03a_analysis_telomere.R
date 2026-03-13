@@ -26,7 +26,7 @@ library(usefulR)
 ##### data and data summaries #####
 ##
 ##
-data <- read.csv(file = './data/clean/03a_telomere_data_repeated.csv')
+data <- read.csv(file = './data/03a_telomere_data_repeated.csv')
 head(data)
 
 range(data$age)
