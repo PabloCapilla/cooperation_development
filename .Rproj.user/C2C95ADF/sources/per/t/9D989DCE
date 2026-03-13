@@ -1,0 +1,27 @@
+{
+    "id": "9D989DCE",
+    "path": "C:/Users/pca/Dropbox/PabloCL/2-Work drive/PhD/7-Other things/Phil Trans paper dev circuits of aging/R_analysis/scripts/03_telomere_analysis/03_03_analysis_telomere_within.Rmd",
+    "project_path": "scripts/03_telomere_analysis/03_03_analysis_telomere_within.Rmd",
+    "type": "r_markdown",
+    "hash": "3500503741",
+    "contents": "",
+    "dirty": false,
+    "created": 1766051058965.0,
+    "source_on_save": false,
+    "relative_order": 2,
+    "properties": {
+        "chunk_output_type": "console",
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "261,378",
+        "scrollLine": "256"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1766053195,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1766053195513,
+    "read_only": false,
+    "read_only_alternatives": []
+}

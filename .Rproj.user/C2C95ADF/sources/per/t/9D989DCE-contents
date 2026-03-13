@@ -1,0 +1,309 @@
+---
+title: "3. How rainfall and help impact telomere dynamics during the nestling period?"
+author: "Pablo Capilla-Lasheras"
+date: "`r Sys.Date()`"
+description: Script for the analysis of within-individual telomere attrition.
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r lib and data, include=FALSE}
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(lme4)
+library(marginaleffects)
+library(usefulR)
+source('../00_FUNCTIONS/d_centering.R')
+data <- read.csv(file = '../../data/processed/complete_telomere_data.csv')
+```
+
+***`r rmarkdown::metadata$description`***
+
+## Analysis within individual
+
+I partition age into within-individual (i.e., [delta] `r "\u0394"` age) and among-individual variation ([mean] `r "\u03bc"` age), and include those in the models below. For a summary of the data set and variables included in the models fitted below, see previous document: '03_02_analysis_telomere.Rmd'
+
+```{r partitioning age, echo = FALSE, eval = TRUE}
+wdata <- d_centering(data = data,
+                     centering_by = 'ID',
+                     cluster = NULL,
+                     variable = 'age')
+
+#head(wdata)
+```
+
+## Visualisation of RTL against `r "\u0394"` age and `r "\u03bc"` age
+
+**Plot to visualise `r "\u0394"` age and `r "\u03bc"` age:**
+```{r delta and mean age plot, echo = FALSE, eval = TRUE, fig.cap = "**Figure 1**"}
+delta_age_axis <- expression(atop(paste(Delta, " Individual age (days)", 
+                                        sep = ""),
+                                  "(within-individual variation)"))
+
+ggplot(data = wdata, aes(y = mean_age, x = cent_age)) +
+  geom_point(color = "grey0", size = 5, alpha = 0.15) +
+  scale_x_continuous(limits = c(-55,55)) +
+  theme_bw() +
+  theme(
+        panel.grid = element_blank(),
+        axis.title.x = element_text(size = 15, vjust = -2),
+        axis.title.y = element_text(size = 15, vjust = +3),
+        axis.text = element_text(size = 10)) +
+  labs(y = expression('Mean individual age (days)'),
+       x = delta_age_axis)
+```
+
+For the following plots, I allow a quadratic relationship between `r "\u0394"` age and RTL and draw the best fitted prediction from a simple linear model.
+
+**Plot including age < 90 days:**
+
+```{r age plot age 90, echo=FALSE, fig.cap = "**Figure 2**"}
+ggplot(data = wdata, aes(x = cent_age, y = RTL)) +
+  theme_bw() +
+  theme(axis.title = element_text(size = 18),
+        axis.text = element_text(size = 15),
+        panel.grid = element_blank()) +
+  geom_point(size = 5, 
+             alpha = 0.5) +
+  stat_smooth(method = 'lm', formula = y ~ poly(x,2)) +
+  labs(x = delta_age_axis, y = 'RTL')
+```
+
+**Plot including age < 45 days:**
+
+```{r age plot age 45, echo=FALSE, fig.cap = "Figure 3"}
+ggplot(data = wdata %>% filter(age <45), aes(x = cent_age, y = RTL)) +
+  theme_bw() +
+  theme(axis.title = element_text(size = 18),
+        axis.text = element_text(size = 15),
+        panel.grid = element_blank()) +
+  geom_point(size = 5, 
+             alpha = 0.5) +
+  stat_smooth(method = 'lm', formula = y ~ poly(x,2)) +
+  labs(x = delta_age_axis, y = 'RTL')
+```
+
+
+## Within-individual analysis of telomere length
+I fit two types of models, one for observation for individuals of age < 90 days and one for individuals of age < 45 days. I only include a linear term of `r "\u0394"` age along with a linear term of `r "\u03bc"` age (i.e., no quadratic effects of any age term). In these models, I have not removed observations for individuals with only one observation (i.e., where there is only one `r "\u0394"` age value, equal to 0; however, I have checked that the results remain very similar once individuals with one observation are removed).
+
+### Model 1: age < 90
+```{r model age 90, echo=TRUE, eval = TRUE}
+
+## initial model
+model_RTL_90 <- lmer(RTL ~
+                       # main predictors of interest
+                       scale(pre_rainfall) + 
+                       groupNumber +
+                       cent_age +
+                       mean_age +
+                       
+                       # controlling predictors
+                       scale(SAMPLE.STORAGE.DURATION.DAYS) +
+                       Hatched +
+                       SEX +
+                       
+                       (1|PCR.PLATE) +
+                       (1|SAMPLING.PERIOD) +
+                       (1|BIRTH.CLUTCH) +
+                       (1|ID) +
+                       (1|MOTHER.ID),
+                     data = wdata)
+#summary(model_RTL_90)
+```
+
+**Table of results for model including observations for age < 90:**
+```{r table results model age 90, echo=FALSE, eval = TRUE, tab.cap = "Table 1"}
+table_results(label_list = list(
+  `scale(pre_rainfall)` = 'Developmental rainfall (mm)',
+  groupNumber = 'Helper number',
+  cent_age = "\u0394 age (days)",
+  mean_age = "\u03bc age (days)",
+  `scale(SAMPLE.STORAGE.DURATION.DAYS)` = 'Storage (days)',
+  Hatched = 'Brood size',
+  SEX = 'Sex'), 
+  model_test = model_RTL_90,
+  test = 'Chisq')
+```
+
+### Model 2: age < 45
+```{r model age 45, echo=TRUE, eval = TRUE}
+
+## initial model
+model_RTL_45 <- lmer(RTL ~
+                       # main predictors of interest
+                       scale(pre_rainfall) + 
+                       groupNumber +
+                       cent_age +
+                       mean_age +
+                       
+                       # controlling predictors
+                       scale(SAMPLE.STORAGE.DURATION.DAYS) +
+                       Hatched +
+                       SEX +
+                       
+                       (1|PCR.PLATE) +
+                       (1|SAMPLING.PERIOD) +
+                       (1|BIRTH.CLUTCH) +
+                       (1|ID) +
+                       (1|MOTHER.ID),
+                     data = wdata %>% filter(age < 45))
+drop1(model_RTL_45, test = 'Chisq')
+#summary(model_RTL_45)
+```
+
+**Table of results for model including observations for age < 90:**
+```{r table results model age 45, echo=FALSE, eval = TRUE, tab.cap = "Table 2"}
+table_results(label_list = list(
+  `scale(pre_rainfall)` = 'Developmental rainfall (mm)',
+  groupNumber = 'Helper number',
+  cent_age = "\u0394 age (days)",
+  mean_age = "\u03bc age (days)",
+  `scale(SAMPLE.STORAGE.DURATION.DAYS)` = 'Storage (days)',
+  Hatched = 'Brood size',
+  SEX = 'Sex'), 
+model_test = model_RTL_45,
+test = 'Chisq')
+```
+
+### Interactive effects of rainfall x `r "\u0394"` age and helpers x `r "\u0394"` age
+
+**Model including interactive terms when considering individuals of age < 90 days:**
+```{r interactive model, echo=TRUE, eval = TRUE}
+model_RTL_90_int <- lmer(RTL ~
+                           #cent_age : scale(pre_rainfall) +   
+                           #cent_age : groupNumber +   
+                           
+                           # main predictors of interest
+                           scale(pre_rainfall) + 
+                           groupNumber +
+                           #cent_age +
+                           #mean_age +
+                           
+                           # controlling predictors
+                           scale(SAMPLE.STORAGE.DURATION.DAYS) +
+                           Hatched +
+                           SEX +
+                           
+                           (1|PCR.PLATE) +
+                           (1|SAMPLING.PERIOD) +
+                           (1|BIRTH.CLUTCH) +
+                           (1|ID) +
+                           (1|MOTHER.ID),
+                         data = wdata)
+drop1(model_RTL_90_int, test = 'Chisq')
+summary(model_RTL_90_int)
+```
+
+**Table of results for model including observations for age < 90, rainfall x `r "\u0394"` age and group size x `r "\u0394"` age interactions:** (basically a clean version of the output above)
+```{r, echo=FALSE, eval = TRUE, tab.cap = "Table 3"}
+table_results(label_list = list(
+  `scale(pre_rainfall)` = 'Developmental rainfall (mm)',
+  groupNumber = 'Helper number',
+  cent_age = "\u0394 age (days)",
+  mean_age = "\u03bc age (days)",
+  `scale(SAMPLE.STORAGE.DURATION.DAYS)` = 'Storage (days)',
+  Hatched = 'Brood size',
+  SEX = 'Sex',
+  `cent_age:scale(pre_rainfall)` = "\u0394 age (days) x Developmental rainfall (mm)",
+  `cent_age:groupNumber` = "\u0394 age (days) x Developmental rainfall (mm)"), 
+  model_test = model_RTL_90_int,
+  test = 'Chisq')
+
+```
+
+The helpers x `r "\u0394"` age effect is also significant when only data from individuals up to 45 days of life are analysed, and when `r "\u0394"` Age values of 0 are removed from the analysis.
+
+### Visualisation of model predictions: effect of `r "\u0394"` Age x rainfall
+
+```{r plot model predictions interaction delta age and rainfall, echo=FALSE, eval = TRUE, fig.cap = "**Figure 4**. Mean model predictions (\u00B1 standard error) for the effect of rainfall on telomere length across individual age (i.e., \u0394 age). Predictions are drawn for the first and third tertile of the rainfall distribition (79.5 mm and 131.1 mm) for illustration purposes, but this variable was included as a continouos variable in the model from which predictions are drawn. Raw data points are colour-coded so that are from below or above the median rainfall value."}
+# model predictions
+pred <- predictions(model = model_RTL_90_int, 
+                    by=c('cent_age', 'pre_rainfall'), 
+                    newdata = datagrid(cent_age = seq(min(wdata %>% pull(cent_age)), 
+                                                      max(wdata %>% pull(cent_age)),1),
+                                       pre_rainfall = c(as.numeric(quantile(wdata$pre_rainfall, 0.33)), 
+                                                        as.numeric(quantile(wdata$pre_rainfall, 0.66)))), 
+                    type = 'response',
+                    re.form = NA)
+
+# plot model predictions
+wdata$below_above <- ifelse(wdata$pre_rainfall < as.numeric(quantile(wdata$pre_rainfall, 0.50)), 
+                            as.numeric(quantile(wdata$pre_rainfall, 0.33)), 
+                            as.numeric(quantile(wdata$pre_rainfall, 0.66)))
+
+ggplot(data = pred, aes(x = cent_age, y = estimate, color = as.factor(pre_rainfall), fill = as.factor(pre_rainfall))) +
+  theme_bw() +
+  theme(axis.title = element_text(size = 18),
+        axis.text = element_text(size = 15),
+        legend.position = 'top',
+        panel.grid = element_blank()) +
+  scale_color_manual(values = c('#d73027', '#4575b4'), name = 'Rainfall (mm)') +
+  scale_fill_manual(values = c('#d73027', '#4575b4'), name = 'Rainfall (mm)') +
+  labs(x = delta_age_axis, y = 'RTL \u00B1 SE') +
+  geom_point(data = wdata, aes(x = cent_age, y = RTL, fill = as.factor(below_above), color = as.factor(below_above)),
+             size = 5,
+             alpha = 0.25) +
+  geom_line(linewidth = 2.5) +
+  geom_ribbon(aes(ymin = estimate - std.error, ymax = estimate + std.error, fill = as.factor(pre_rainfall)),
+              alpha = 0.15)
+
+```
+
+
+### Visualisation of model predictions: effect of `r "\u0394"` Age x group size
+
+```{r plot model predictions interaction delta age and group size, echo=FALSE, eval = TRUE, fig.cap = "**Figure 5**. Model predictions (\u00B1 standard error) for the effect of number of helpers on telomere length across individual age (i.e., \u0394 age). Predictions are drawn for the first and third tertile of the number of helpers distribition (1 and 3 helpers) for illustration purposes, but this variable was included as a continouos variable in the model from which predictions are drawn. Raw data points are colour-coded so that are from below or above the median group size."}
+# model predictions
+pred <- predictions(model = model_RTL_90_int, 
+                    by=c('cent_age', 'groupNumber'), 
+                    newdata = datagrid(cent_age = seq(min(wdata %>% pull(cent_age)), 
+                                                      max(wdata %>% pull(cent_age)),1),
+                                       groupNumber = c(as.numeric(quantile(wdata$groupNumber, 0.33)), 
+                                                        as.numeric(quantile(wdata$groupNumber, 0.66)))), 
+                    type = 'response',
+                    re.form = NA)
+# plot model predictions
+wdata$below_above_gs <- ifelse(wdata$groupNumber < as.numeric(quantile(wdata$groupNumber, 0.50)), 
+                            as.numeric(quantile(wdata$groupNumber, 0.33)), 
+                            as.numeric(quantile(wdata$groupNumber, 0.66)))
+
+# plot model predictions
+ggplot(data = pred, aes(x = cent_age, y = estimate, color = as.factor(groupNumber), fill = as.factor(groupNumber))) +
+  theme_bw() +
+  theme(axis.title = element_text(size = 18),
+        axis.text = element_text(size = 15),
+        legend.position = 'top',
+        panel.grid = element_blank()) +
+  scale_color_manual(values = c('#9970ab', '#5aae61'), name = 'Number of helpers') +
+  scale_fill_manual(values = c('#9970ab', '#5aae61'), name = 'Number of helpers') +
+labs(x = delta_age_axis, y = 'RTL \u00B1 SE') +
+    geom_point(data = wdata, aes(x = cent_age, y = RTL, fill = as.factor(below_above_gs), color = as.factor(below_above_gs)),
+             size = 5,
+             alpha = 0.25) +
+  geom_line(linewidth = 2.5) +
+  geom_ribbon(aes(ymin = estimate - std.error, ymax = estimate + std.error, fill = as.factor(groupNumber)),
+              alpha = 0.15)
+
+```
+
+I have also decomposed the group size effect into number of female helpers and number of male helpers, and the results are very similar for both sexes. Both, number of female helpers x `r "\u0394"` Age, and number of male helpers x `r "\u0394"` Age are significant terms and both have the same direction of effect.
+
+---
+
+***END***
+
+- add an analysis of hatching telomere length (restricting analysis to telo data before 12 days)
+- plot the delta age effect in absolute age space?
+- check the distribution of rainfall when delta age 0 in this dataset and compare
+- 90 days to 365 days for post-independence period
+```{r}
+hist({wdata[wdata$cent_age != 0, c("pre_rainfall")]}$pre_rainfall)
+```
+
