@@ -1,11 +1,4 @@
----
-title: "Cooperative alloparental care and offspring development analyses"
-output:
-  html_document:
-    toc: true
-    toc_depth: 2
-    number_sections: false
----
+# Cooperative alloparental care and offspring development analyses
 
 This repository contains the curated data, R scripts, model outputs, tables, and figures used for the analyses in the scientific manuscript:
 
@@ -189,4 +182,4 @@ Re-running the scripts may overwrite existing outputs with newly generated versi
 
 If using this repository, please cite the associated manuscript:
 
-Capilla-Lasheras, P., Wood, E. M., Brown, A. M., & Young, A. J. *Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird*. Manuscript in preparation / under review.
+Capilla-Lasheras, P.^, Wood, E. M.^, Brown, A. M., & Young, A. J. *Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird*. ^ Equally contributing authors. Manuscript in preparation / under review.
