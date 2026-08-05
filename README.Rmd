@@ -7,8 +7,6 @@ output:
     number_sections: false
 ---
 
-# Cooperative alloparental care and offspring development analyses
-
 This repository contains the curated data, R scripts, model outputs, tables, and figures used for the analyses in the scientific manuscript:
 
 **Manuscript title:** Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird
