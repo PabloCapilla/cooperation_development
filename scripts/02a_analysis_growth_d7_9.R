@@ -75,7 +75,7 @@ model_weight <- lmer(
 
     # controlling predictors
     brood_size +
-    #Sex +
+    Sex +
 
     (1 | clutch_id) +
     (1 | group_id) +
