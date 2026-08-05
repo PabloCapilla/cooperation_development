@@ -1,3 +1,12 @@
+---
+title: "Cooperative alloparental care and offspring development analyses"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    number_sections: false
+---
+
 # Cooperative alloparental care and offspring development analyses
 
 This repository contains the curated data, R scripts, model outputs, tables, and figures used for the analyses in the scientific manuscript:
@@ -13,14 +22,14 @@ data/      Curated CSV files used by the analysis scripts
 scripts/   R scripts for provisioning, growth, telomere, and figure analyses
 tables/    HTML tables generated from fitted models
 plots/     Figure panels, saved ggplot objects, and manuscript figures
-README     This file
+README.Rmd This file
 ```
 
 ## Analysis overview
 
 The analyses are organised into three main result sections.
 
-### 1. Provisioning behaviour
+## 1. Provisioning behaviour
 
 Scripts:
 
@@ -42,7 +51,7 @@ Main outputs:
 - `plots/Fig_1a.RDS`
 - `plots/Fig_1b.RDS`
 
-### 2. Growth
+## 2. Growth
 
 Scripts:
 
@@ -65,7 +74,7 @@ Main outputs:
 - `tables/Table_S3.html`
 - `plots/Figure_2.png`
 
-### 3. Telomere dynamics
+## 3. Telomere dynamics
 
 Scripts:
 
@@ -93,7 +102,7 @@ Main outputs:
 - `plots/plot_d5_d13.png`
 - `plots/plot_d13_d30.png`
 
-### Figure assembly
+## Figure assembly
 
 Script:
 
@@ -124,9 +133,9 @@ The analyses are written in R. The scripts use the following R packages:
 - `performance`
 - `usefulR`
 
-Install missing packages before running the scripts, for example:
+Install missing packages before running the scripts:
 
-```r
+```{r install-packages, eval=FALSE}
 install.packages(c(
   "cowplot",
   "DHARMa",
@@ -141,7 +150,7 @@ install.packages(c(
 ))
 ```
 
-`usefulR` is used for helper functions such as `table_results()`. It is available from its GitHub repositor.
+`usefulR` is used for helper functions such as `table_results()`. It is available from its GitHub repository.
 
 ## Reproducing the analyses
 
@@ -149,7 +158,7 @@ Run scripts from the repository root so that relative paths such as `./data/...`
 
 Recommended run order:
 
-```r
+```{r run-analyses, eval=FALSE}
 source("scripts/01a_provisioning_analyses_total_prov_rate.R")
 source("scripts/01b_provisioning_analyses_prey_item.R")
 source("scripts/Figure_1.R")
