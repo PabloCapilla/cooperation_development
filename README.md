@@ -1,15 +1,15 @@
-# Cooperative alloparental care and offspring development analyses
+# Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird
 
-This repository contains the curated data, R scripts, model outputs, tables, and figures used for the analyses in the scientific manuscript:
+This repository contains data, R scripts, model outputs, tables, and figures associated with the analyses and results presented in:
 
-**Manuscript title:** Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird
+Pablo Capilla-Lasheras^, Emma M. Wood^, Antony M. Brown, Andrew J. Young. in press. *Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird*. Philosophical Transactions of the Royal Society B. DOI: 10.1098/rstb.2025.0325
 
-**Authors:** Pablo Capilla-Lasheras, Emma M. Wood, Antony M. Brown, Andrew J. Young
+^ Equally contributing authors
 
 ## Repository contents
 
 ```text
-data/      Curated CSV files used by the analysis scripts
+data/      Data CSV files used by the analysis scripts
 scripts/   R scripts for provisioning, growth, telomere, and figure analyses
 tables/    HTML tables generated from fitted models
 plots/     Figure panels, saved ggplot objects, and manuscript figures
@@ -124,62 +124,8 @@ The analyses are written in R. The scripts use the following R packages:
 - `performance`
 - `usefulR`
 
-Install missing packages before running the scripts:
-
-```{r install-packages, eval=FALSE}
-install.packages(c(
-  "cowplot",
-  "DHARMa",
-  "dplyr",
-  "ggplot2",
-  "gt",
-  "lme4",
-  "lubridate",
-  "marginaleffects",
-  "partR2",
-  "performance"
-))
-```
-
-`usefulR` is used for helper functions such as `table_results()`. It is available from its GitHub repository.
+`usefulR` is used for helper functions such as `table_results()`. It is available from its [GitHub repository](https://github.com/BEAW-Lab/usefulR).
 
 ## Reproducing the analyses
 
-Run scripts from the repository root so that relative paths such as `./data/...`, `./tables/...`, and `./plots/...` resolve correctly.
-
-Recommended run order:
-
-```{r run-analyses, eval=FALSE}
-source("scripts/01a_provisioning_analyses_total_prov_rate.R")
-source("scripts/01b_provisioning_analyses_prey_item.R")
-source("scripts/Figure_1.R")
-
-source("scripts/02a_analysis_growth_d7_9.R")
-source("scripts/02b_analysis_growth_d3045.R")
-
-source("scripts/03a_analysis_telomere.R")
-source("scripts/03b_analysis_telomere_hatchlings.R")
-source("scripts/03c_analysis_telomere_fledglings.R")
-source("scripts/03d_analysis_telomere_d13.R")
-```
-
-The scripts save generated tables to `tables/` and figure files to `plots/`. Some scripts also print model summaries, likelihood-ratio tests, residual checks, and variance summaries to the R console.
-
-## Data
-
-The `data/` directory contains curated CSV files used directly by the analysis scripts. Variables include provisioning counts and session duration, rainfall, helper number, offspring mass and morphology, relative telomere length, sample storage duration, age, brood size, sex, clutch identity, group identity, season, individual identity, and maternal identity.
-
-## Outputs
-
-Generated outputs are already present in the repository:
-
-- HTML model tables in `tables/`
-- Manuscript figures and supporting plot files in `plots/`
-
-Re-running the scripts may overwrite existing outputs with newly generated versions.
-
-## Citation
-
-If using this repository, please cite the associated manuscript:
-
-Capilla-Lasheras, P.^, Wood, E. M.^, Brown, A. M., & Young, A. J. *Cooperative alloparental care slows offspring telomere attrition and buffers growth against variable rainfall in a wild Kalahari bird*. ^ Equally contributing authors. Manuscript in preparation / under review.
+Run scripts from the repository root so that relative paths such as `./data/...`, `./tables/...`, and `./plots/...` resolve correctly. The scripts save generated tables to `tables/` and figure files to `plots/`. Some scripts also print model summaries, likelihood-ratio tests, residual checks, etc, to the R console.

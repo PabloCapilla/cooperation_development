@@ -2,7 +2,8 @@
 ###
 ### title: How do rainfall and help impact telomere dynamics during the nestling period?
 ### author: Pablo Capilla-Lasheras
-### description: Script for the analysis of RTL at day 13 of age
+### description: Script for the analysis of RTL at day 13 of age - Results 3
+###
 ###
 ###
 
